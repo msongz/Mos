@@ -30,6 +30,24 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             build
 
+      - name: Test Smart Zoom and scrolling
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          xcodebuild \
+            -scheme Debug \
+            -project Mos.xcodeproj \
+            -testPlan Debug \
+            -destination 'platform=macOS' \
+            -derivedDataPath build-tests \
+            -parallel-testing-enabled NO \
+            -only-testing:MosTests/InputProcessorTests \
+            -only-testing:MosTests/ScrollPhaseTests \
+            -only-testing:MosTests/ScrollHotkeyTests \
+            -only-testing:MosTests/ScrollTargetApplicationRulesTests \
+            CODE_SIGN_IDENTITY=- \
+            DEVELOPMENT_TEAM= \
+            test
+
       - name: Package Mos.app to Zip
         run: |
           APP_PATH=$(find build/Build/Products -name "Mos.app" -type d | head -n 1)
